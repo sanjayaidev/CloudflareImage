@@ -12,13 +12,9 @@ const ASPECT_RATIOS: AspectRatio[] = [
 
 type HistoryEntry = { p: number; prompt: string; image: string; createdAt: string };
 
-const LS_ACCOUNT = "fluxforge:accountId";
-const LS_TOKEN = "fluxforge:apiToken";
 const LS_HISTORY = "fluxforge:history";
 
 export default function Page() {
-  const [accountId, setAccountId] = useState("");
-  const [apiToken, setApiToken] = useState("");
   const [prompt, setPrompt] = useState("");
   const [ratioIndex, setRatioIndex] = useState(0);
 
@@ -35,10 +31,8 @@ export default function Page() {
 
   const lastPromptRef = useRef("");
 
-  // load saved creds + history on mount
+  // load saved history on mount
   useEffect(() => {
-    setAccountId(localStorage.getItem(LS_ACCOUNT) || "");
-    setApiToken(localStorage.getItem(LS_TOKEN) || "");
     try {
       const raw = localStorage.getItem(LS_HISTORY);
       if (raw) {
@@ -50,14 +44,6 @@ export default function Page() {
     }
   }, []);
 
-  useEffect(() => {
-    if (accountId) localStorage.setItem(LS_ACCOUNT, accountId);
-  }, [accountId]);
-
-  useEffect(() => {
-    if (apiToken) localStorage.setItem(LS_TOKEN, apiToken);
-  }, [apiToken]);
-
   function persistHistory(next: HistoryEntry[]) {
     setHistory(next);
     localStorage.setItem(LS_HISTORY, JSON.stringify(next));
@@ -66,14 +52,6 @@ export default function Page() {
   async function handleGenerate() {
     const trimmedPrompt = prompt.trim();
 
-    if (!accountId.trim()) {
-      setStatus({ text: "Enter your Cloudflare Account ID", kind: "err" });
-      return;
-    }
-    if (!apiToken.trim()) {
-      setStatus({ text: "Enter your Cloudflare API Token", kind: "err" });
-      return;
-    }
     if (!trimmedPrompt) {
       setStatus({ text: "Enter a prompt", kind: "err" });
       return;
@@ -94,8 +72,6 @@ export default function Page() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          accountId: accountId.trim(),
-          apiToken: apiToken.trim(),
           prompt: trimmedPrompt,
           width: ratio.width,
           height: ratio.height,
@@ -165,39 +141,6 @@ export default function Page() {
       <main className="main">
         <section className="panel panel-controls">
           <div className="field-group">
-            <label className="field-label" htmlFor="account-id">
-              Account ID
-            </label>
-            <input
-              id="account-id"
-              type="text"
-              placeholder="cloudflare account id"
-              value={accountId}
-              onChange={(e) => setAccountId(e.target.value)}
-            />
-          </div>
-
-          <div className="field-group">
-            <label className="field-label" htmlFor="api-token">
-              API Token
-            </label>
-            <input
-              id="api-token"
-              type="password"
-              placeholder="workers ai token"
-              value={apiToken}
-              onChange={(e) => setApiToken(e.target.value)}
-            />
-            <div className="field-hint">
-              Free, no card needed.{" "}
-              <a href="https://dash.cloudflare.com" target="_blank" rel="noreferrer">
-                dash.cloudflare.com
-              </a>{" "}
-              → My Profile → API Tokens → "Workers AI" template.
-            </div>
-          </div>
-
-          <div className="field-group">
             <label className="field-label" htmlFor="prompt">
               Prompt
             </label>
@@ -242,7 +185,7 @@ export default function Page() {
               <div className="frame-empty">
                 Nothing generated yet.
                 <br />
-                Fill in your credentials and prompt, then generate.
+                Enter a prompt, then generate.
               </div>
             )}
             {isGenerating && <div className="scanline" />}
