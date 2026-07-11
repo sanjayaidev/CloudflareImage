@@ -10,14 +10,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const accountId = String(body.accountId || "").trim();
-  const apiToken = String(body.apiToken || "").trim();
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   const prompt = String(body.prompt || "").trim();
   const width = Number(body.width) || 1024;
   const height = Number(body.height) || 1024;
 
-  if (!accountId) return NextResponse.json({ error: "Account ID is required" }, { status: 400 });
-  if (!apiToken) return NextResponse.json({ error: "API token is required" }, { status: 400 });
+  if (!accountId) return NextResponse.json({ error: "CLOUDFLARE_ACCOUNT_ID not configured" }, { status: 500 });
+  if (!apiToken) return NextResponse.json({ error: "CLOUDFLARE_API_TOKEN not configured" }, { status: 500 });
   if (!prompt) return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
 
   const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL}`;
